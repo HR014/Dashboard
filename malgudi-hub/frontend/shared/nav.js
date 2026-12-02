@@ -5,6 +5,7 @@
 
 const MALGUDI = {
   API: `${window.location.origin}/api`,
+  ERP_URL: 'http://localhost:5173',
 
   // ── GOOGLE SHEETS CONFIG ──────────────────────────
   // Step 1: Open your Google Sheet
@@ -66,7 +67,7 @@ function buildNav(activePage) {
     <a href="${p.file}" class="nav-link ${activePage === p.id ? 'active' : ''}" style="--link-color:${p.color}">
       <span class="dot"></span>${p.icon} ${p.label}
     </a>
-  `).join('');
+  `).join('') + `<a href="${MALGUDI.ERP_URL}" target="_blank" rel="noreferrer" class="nav-link" style="--link-color:#22c55e;border:1px solid rgba(34,197,94,0.35);"><span class="dot"></span>🏭 Open ERP</a>`;
 }
 
 /**

@@ -132,7 +132,7 @@
     <input class="tbl-search" id="tblSearch" placeholder="🔍 Search company, contact, state..." oninput="searchTable()">
   </div>
   <div class="tbl-wrap">
-    <table><thead><tr><th>Sr no</th><th>Date</th><th>Company Name</th><th>Location</th><th>Others</th><th>Product Type</th><th>Capacity / Specs</th><th>Phone</th><th>Email</th><th>Inquiry Status</th><th>Contact Person</th><th>Lead Source</th><th>Lead Owner</th><th>Quotation No</th><th>Quotation Date</th><th>PO Date</th><th>Order Value</th><th>Quotation Status</th><th>Order Loss Analysis</th><th>Remarks</th></tr></thead>
+    <table><thead><tr><th>Sr no</th><th>Date</th><th>Company Name</th><th>Location</th><th>Others</th><th>Product Type</th><th>Capacity / Specs</th><th>Phone</th><th>Email</th><th>Inquiry Status</th><th>Contact Person</th><th>Lead Source</th><th>Lead Owner</th><th>Quotation No</th><th>Quotation Date</th><th>PO Date</th><th>Order Value</th><th>Quotation Status</th><th>Order Loss Analysis</th><th>Remarks</th><th>Action</th></tr></thead>
     <tbody id="leadsBody"></tbody></table>
   </div>
   <div class="tbl-pag">
@@ -283,6 +283,7 @@ function renderTable() {
       <td style="color:var(--txt2)">${l['Quotation Status']||dash}</td>
       <td style="color:var(--txt2)">${l['Order Loss Analysis']||dash}</td>
       <td style="color:var(--txt3);font-size:.75rem;max-width:160px;overflow:hidden;text-overflow:ellipsis">${l['Remarks']||dash}</td>
+      <td><button class="btn-pg" style="background:rgba(37,99,235,0.18);color:#60a5fa;border-color:rgba(96,165,250,0.35);white-space:nowrap;" onclick='openInErpQuote(${JSON.stringify(l).replace(/'/g, "&#39;")})'>📄 Quote</button></td>
     </tr>`).join('');
   document.getElementById('btnPrev').disabled = page === 0;
   document.getElementById('btnNext').disabled = start + PAGE_SZ >= filteredLeads.length;
@@ -358,6 +359,20 @@ function sumOrderValueByKey(arr,key) {
 }
 
 function changePage(d) { page = Math.max(0, Math.min(page+d, Math.ceil(filteredLeads.length/PAGE_SZ)-1)); renderTable(); }
+
+function openInErpQuote(lead) {
+  const params = new URLSearchParams({
+    leadRef: lead['Sr'] ? `LEAD-${lead['Sr']}` : 'HUB',
+    customer: lead['Company Name'] || lead['Company'] || '',
+    contact: lead['Contact Person'] || '',
+    location: lead['Location'] || '',
+    state: lead['State'] || lead['States'] || lead['Others'] || '',
+    product: lead['Product Type'] || 'EOT Crane',
+    value: lead['Expected Order Value'] || lead['Order Value'] || '',
+    remarks: lead['Remarks'] || lead['Capacity / Specs'] || ''
+  });
+  window.open(`${MALGUDI.ERP_URL}/?${params.toString()}`, '_blank');
+}
 
 function renderCharts() {
   const leads = filteredLeads;
