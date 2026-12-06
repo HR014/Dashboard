@@ -78,7 +78,8 @@ node server.js
 * Excel + Google Sheets Integration
 * Live Filters (Date, State, Product, etc.)
 * Responsive UI
-* LAN Sharing Support
+* Office WiFi / Local LAN Sharing (no public internet exposure)
+* Role-based access (`projects` role restricted to Sales Overview with PO & Invoice only)
 * Export to Excel/CSV
 * Dark/Light Theme
 

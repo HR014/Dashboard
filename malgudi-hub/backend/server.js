@@ -257,6 +257,94 @@ app.get('/api/leads', (req, res) => {
   res.json({ total: data.length, data: data.slice(0, parseInt(limit)), source: dataSource, yoy });
 });
 
+// ── API: UPDATE OR AUTO-CREATE LEAD IN LEAD TRACKER FROM ERP ─────
+app.post('/api/leads/update-status', (req, res) => {
+  try {
+    const {
+      srNo,
+      companyName,
+      contactPerson,
+      location,
+      state,
+      phone,
+      email,
+      productType,
+      specsSummary,
+      leadOwner,
+      expectedValue,
+      status,
+      quotationNo
+    } = req.body || {};
+    const nextStatus = String(status || 'QUOTATION SHARED').trim();
+    const srClean = String(srNo || '').replace(/^LEAD-/i, '').trim();
+    const compClean = String(companyName || '').trim().toLowerCase();
+    const fy = getCurrentFY();
+    const fp = path.join(DATA_DIR, 'Lead Tracker.xlsx');
+
+    let updated = false;
+    let created = false;
+    let assignedSr = srClean;
+
+    if (fs.existsSync(fp)) {
+      const wb = XLSX.readFile(fp);
+      const sheetName = wb.SheetNames.find(s => s.includes(fy)) || wb.SheetNames[0];
+      if (sheetName) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+        const idx = rows.findIndex(r => {
+          const rSr = String(r['Sr'] ?? r['Sr No'] ?? r['SR NO'] ?? '').trim();
+          const rComp = String(r['Company Name'] || r['Company'] || '').trim().toLowerCase();
+          return (srClean && rSr === srClean) || (compClean && rComp === compClean);
+        });
+        if (idx !== -1) {
+          rows[idx]['Inquiry Status'] = nextStatus;
+          if (quotationNo) rows[idx]['Quotation No'] = quotationNo;
+          if (expectedValue) rows[idx]['Expected Order Value'] = expectedValue;
+          if (productType) rows[idx]['Product Type'] = productType;
+          assignedSr = String(rows[idx]['Sr'] ?? rows[idx]['Sr No'] ?? rows[idx]['SR NO'] ?? srClean);
+          updated = true;
+        } else if (companyName) {
+          // Auto-create new lead row in Lead Register if not present
+          const maxSr = rows.reduce((mx, r) => {
+            const n = parseInt(r['Sr'] ?? r['Sr No'] ?? r['SR NO'] ?? 0, 10);
+            return !isNaN(n) && n > mx && n < 100000 ? n : mx;
+          }, 2930);
+          assignedSr = String(maxSr + 1);
+          const todayIso = new Date().toISOString().slice(0, 10);
+          rows.unshift({
+            Sr: Number(assignedSr),
+            Date: todayIso,
+            'Company Name': String(companyName || '').trim(),
+            'Contact Person': String(contactPerson || '').trim(),
+            Location: String(location || '').trim(),
+            State: String(state || 'Maharashtra').trim(),
+            Phone: String(phone || '').trim(),
+            Email: String(email || '').trim(),
+            'Product Type': String(productType || '').trim(),
+            'Capacity / Specs': String(specsSummary || '').trim(),
+            'Lead Owner': String(leadOwner || 'SALES TEAM').trim(),
+            'Expected Order Value': Number(expectedValue) || 0,
+            'Inquiry Status': nextStatus,
+            'Quotation No': String(quotationNo || '').trim()
+          });
+          created = true;
+        }
+        wb.Sheets[sheetName] = XLSX.utils.json_to_sheet(rows);
+        XLSX.writeFile(wb, fp);
+      }
+    }
+    res.json({
+      status: 'ok',
+      updated,
+      created,
+      srNo: assignedSr,
+      inquiryStatus: nextStatus,
+      quotationNo: quotationNo || ''
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ── API: SALES ───────────────────────────────────────────
 app.get('/api/sales', (req, res) => {
   let dataSource = 'api';

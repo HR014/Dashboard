@@ -52,12 +52,13 @@ USERS: {
 ### Changing Brand Colors
 The `MALGUDI.COLORS` array in `nav.js` controls the sequence of colors used in all charts. You can reorder these hex codes to change the look of the dashboard.
 
-## 📡 Network Sharing
-The Hub is designed to run on one "Server" PC (e.g., the Project Engineer's PC). 
+## 📡 Network Sharing & Role Access
+The Hub is designed to run on the office Server PC on **Office WiFi / Local LAN only** (no public internet/tunnel exposure):
 1.  Find your IP address (`ipconfig` in CMD).
-2.  Others can join by typing `http://YOUR_IP:3000`.
+2.  Office team members on the same WiFi/LAN can open `http://YOUR_IP:3000` (BI Hub) and `http://YOUR_IP:5173` (ERP).
 3.  Ensure the firewall rule for Port 3000 is active (see `SETUP_GUIDE.md`).
+4.  **Projects Role (`projects`)**: Restricted to **Sales Overview** (with PO & Invoice views only) — Lead Tracker, Lead Register, RFQ, and ERP links are hidden and blocked at the API layer.
 
 ---
-*Documentation updated Feb 2025*
+*Documentation updated Dec 2026*
 *For technical support, refer to the source code comments in server.js.*
