@@ -424,7 +424,7 @@ function mkChart(id, cfg) {
   return CH[id];
 }
 function sortMonths(obj) {
-  const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mo=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
   return Object.fromEntries(Object.entries(obj).sort((a,b)=>{
     const [ma,ya]=a[0].split(' '); const [mb,yb]=b[0].split(' ');
     return ya!==yb?ya-yb:mo.indexOf(ma)-mo.indexOf(mb);
