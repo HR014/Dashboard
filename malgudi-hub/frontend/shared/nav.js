@@ -434,3 +434,30 @@ function monthKey(d) {
   const dt=new Date(d); if(isNaN(dt)) return null;
   return dt.toLocaleString('en-US',{month:'short'})+' '+dt.getFullYear();
 }
+
+// Auto-extract Company Name & Contact Person from email inputs across BI Hub forms/modals
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (!el || el.tagName !== 'INPUT') return;
+  const sig = `${el.type} ${el.id} ${el.name} ${el.placeholder}`.toLowerCase();
+  if (!/email|mail/.test(sig)) return;
+  const m = String(el.value || '').trim().match(/^([^@\s]+)@([^@\s]+\.[^@\s]+)$/);
+  if (!m) return;
+  const form = el.closest('form, .modal, [role="dialog"], .card') || document;
+  const inputs = Array.from(form.querySelectorAll('input'));
+  const findField = (re) => inputs.find((inp) => inp !== el && re.test(`${inp.id} ${inp.name} ${inp.placeholder} ${inp.closest('div,label')?.textContent || ''}`));
+  const compInput = findField(/company\s*name/i);
+  const contactInput = findField(/contact\s*person/i);
+  const domainBase = (m[2].toLowerCase().split('.')[0] || '');
+  const personal = new Set(['gmail','yahoo','outlook','hotmail','icloud','rediffmail','proton','protonmail','live','aol','msn']);
+  if (compInput && !compInput.value.trim() && domainBase && !personal.has(domainBase)) {
+    compInput.value = domainBase.replace(/[-_]+/g, ' ').toUpperCase();
+    compInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  const generic = new Set(['sales','info','purchase','procurement','admin','support','enquiry','inquiry','contact','office','hr','accounts']);
+  const localClean = m[1].replace(/\d+/g, '');
+  if (contactInput && !contactInput.value.trim() && localClean && !generic.has(localClean.toLowerCase())) {
+    contactInput.value = localClean.split(/[._-]+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    contactInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
